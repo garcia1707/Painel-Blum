@@ -1813,10 +1813,16 @@ function abrirDrawer(uf) {
       ));
     }
 
-    d.classList.add("open");
+     d.classList.add("open");
     d.setAttribute("aria-hidden", "false");
     $("#scrim").classList.add("open");
     $("#drawerClose").focus();
+  }
+
+  function fecharDrawer() {
+    $("#drawer").classList.remove("open");
+    $("#drawer").setAttribute("aria-hidden", "true");
+    $("#scrim").classList.remove("open");
   }
 
   // ============ SEÇÕES ============
