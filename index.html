@@ -2139,7 +2139,7 @@ function abrirDrawer(uf) {
     const reguaPessoa = getGeral("Visitas por pessoa ativa por dia");
     const pessoasAtivas = reguaPessoa ? toNum(reguaPessoa.denominador) : null;
     const cadencia = reguaPessoa ? toNum(reguaPessoa.resultado) : null;
-    const cad30 = (jan && pessoasAtivas) ? jan.visitas / pessoasAtivas : cadencia;
+   const cad30 = cadencia;
     const meta = { bau_piso: getMeta("bau_piso") ?? getMeta("piso"), bau_teto: getMeta("bau_teto") ?? getMeta("teto") };
     const totalCarteira = carteira || getRes("carteira") || 0;
     const pctPisoCad = (cad30 != null && meta.bau_piso) ? cad30 / meta.bau_piso : null;
@@ -2174,7 +2174,7 @@ function abrirDrawer(uf) {
       ["Teto", meta.bau_teto != null ? fmtDec(meta.bau_teto, 2) : D],
       ["Atingimento", pctPisoCad != null ? fmtPct(pctPisoCad) : D]
     ];
-    const velo = card("Velocímetro", "Visitas por pessoa ativa por dia · 30 dias", "DER",
+    const velo = card("Velocímetro", "Visitas por pessoa ativa por dia · média dos 59 dias úteis", "DER",
       h("div", { style: "display:flex;flex-direction:column;gap:4px;" },
         gauge(cad30, 6, meta.bau_piso, meta.bau_teto, "Velocímetro da unidade"),
         h("div", {}, veloRows.map(([l, v]) => h("div", { class: "kpi-row", style: "border-bottom:1px solid var(--line);padding:4px 0;font-size:11.5px;" },
