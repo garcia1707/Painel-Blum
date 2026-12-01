@@ -1420,7 +1420,7 @@ dialog.dlg::backdrop{background:rgba(17,17,17,.45);}
   const tempCls = (k) => (TEMPS.find(t => t.key === k) || TEMPS.find(t => t.key === "SEM UF")).cls;
   // ============ PARSER ============
   function parseCSV(text) {
-    const lines = text.replace(/\r/g, "").split("\n").map(l => l.trim()).filter(l => l.length);
+    const lines = text.replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(l => l.length);
     const blocos = {};
     let atual = null;
     for (const line of lines) {
