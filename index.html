@@ -2300,8 +2300,10 @@ function abrirDrawer(uf) {
         kpi("Gap BAU", fmtDec(gapBauV, 2), "meta de 4 visitas/dia", "DER")),
       frase);
     const pessoas = rows("#EQUIPE");
-    const vinculos = ["TODOS", "CAMPO", "BAS CENTRAL", "BAS REGIONAL", "A DEFINIR"];
-    const filtradas = filtroVinculo === "TODOS" ? pessoas : pessoas.filter(p => String(p.tipo_vinculo).toUpperCase() === filtroVinculo);
+    const vinculos = ["TODOS", "BAS", "REPRESENTACAO", "SEM VÍNCULO"];
+        const filtradas = filtroVinculo === "TODOS" ? pessoas
+      : filtroVinculo === "SEM VÍNCULO" ? pessoas.filter(p => !String(p.tipo_vinculo || "").trim())
+      : pessoas.filter(p => String(p.tipo_vinculo).toUpperCase().trim() === filtroVinculo);
     const prodTab = tabela("equipe", [
       { key: "proprietario", label: "Pessoa" },
       { key: "tipo_vinculo", label: "Vínculo" },
