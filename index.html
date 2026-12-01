@@ -2109,14 +2109,6 @@ function abrirDrawer(uf) {
       { key: "com_contato", label: "Com contato", num: true, fmt: fmtInt },
       { key: "cobertura", label: "Cobertura", num: true, fmt: fmtPct },
       { key: "indice", label: "Índice", num: true, fmt: (v) => fmtDec(v, 2) },
-       { key: "temperatura", label: "Temperatura", render: (v, row) => {
-          if ((toNum(row.clientes) || 0) === 0) {
-            return h("span", { style: "display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);" },
-              h("span", { style: "width:9px;height:9px;border-radius:3px;background:#D6D3CD;" }),
-              "SEM CARTEIRA");
-          }
-          return h("span", {}, h("span", { class: "temp-chip " + tempCls(tempKey(v)) }), v || D);
-        } }
       { key: "temperatura", label: "Temperatura", render: (v) => h("span", {}, h("span", { class: "temp-chip " + tempCls(tempKey(v)) }), v || D) },
     ], ufRows, {
       empty: "Sem dados por UF.",
@@ -2143,7 +2135,14 @@ function abrirDrawer(uf) {
       { key: "com_contato", label: "Com contato", num: true, fmt: fmtInt },
       { key: "cobertura", label: "Cobertura", num: true, fmt: fmtPct },
       { key: "indice", label: "Índice", num: true, fmt: (v) => fmtDec(v, 2) },
-      { key: "temperatura", label: "Temperatura", render: (v) => h("span", {}, h("span", { class: "temp-chip " + tempCls(tempKey(v)) }), v || D) }
+      { key: "temperatura", label: "Temperatura", render: (v, row) => {
+          if ((toNum(row.clientes) || 0) === 0) {
+            return h("span", { style: "display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);" },
+              h("span", { style: "width:9px;height:9px;border-radius:3px;background:#D6D3CD;" }),
+              "SEM CARTEIRA");
+          }
+          return h("span", {}, h("span", { class: "temp-chip " + tempCls(tempKey(v)) }), v || D);
+        } }
     ], rows("#TERRITORIO"), { empty: "Sem dados de territórios." });
     return h("section", { class: "section", "data-sec": 1 },
       sectionHead("02", "Territórios", "Mapa por UF, reconciliação da base e detalhamento por território e representação."),
