@@ -1444,7 +1444,95 @@ dialog.dlg::backdrop{background:rgba(17,17,17,.45);}
     }
     return blocos;
   }
+// ============ AGREGADOR (Rota B) ============
+// Converte blocos crus nos blocos que o painel desenha.
+// Se o arquivo já trouxer os blocos prontos, devolve tudo intacto.
+function agregar(blocos) {
+  if (blocos["#UF"] && blocos["#RESUMO"] && blocos["#META"]) return blocos;
+  const cli = blocos["#CLIENTES"] ? blocos["#CLIENTES"].rows : null;
+  if (!cli || !cli.length) return blocos;
 
+  const n = (v) => toNum(v) || 0;
+  const up = (v) => String(v == null ? "" : v).toUpperCase().trim();
+  const TOPO = { X: 1, A: 1, B: 1 }; // CONFIRMAR: faixas que contam como TOPO
+
+  const zero = () => ({ clientes: 0, visitas: 0, ligacoes: 0, com_contato: 0, massa: 0 });
+  const soma = (a, r) => {
+    a.clientes += 1;
+    a.visitas += n(r.qtd_visitas);
+    a.ligacoes += n(r.qtd_ligacoes);
+    if (up(r.tem_contato) === "SIM") a.com_contato += 1;
+    a.massa += n(r.peso_oportunidade);
+    return a;
+  };
+
+  const porUf = {}, porTerr = {};
+  cli.forEach(r => {
+    const uf = up(r.uf) || "SEM UF";
+    const rep = up(r.representacao) || "SEM REPRESENTAÇÃO";
+    const ter = up(r.territorio_canonico) || rep;
+    porUf[uf] = soma(porUf[uf] || zero(), r);
+    const kt = ter + "|" + rep;
+    porTerr[kt] = soma(porTerr[kt] || zero(), r);
+  });
+
+  // índice de prioridade — régua de indice_estado!O
+  const maxMassa = Math.max(...Object.values(porUf).map(v => v.massa), 1);
+  const idx = {};
+  Object.keys(porUf).forEach(uf => {
+    const v = porUf[uf];
+    const cob = v.clientes ? v.com_contato / v.clientes : 0;
+    const massaNorm = v.massa / maxMassa;
+    const lacuna = 1 - cob;
+    const oport = massaNorm * lacuna;
+    idx[uf] = Math.round(100 * (0.30 * massaNorm + 0.35 * lacuna + 0.35 * oport) * 10) / 10;
+  });
+
+  // temperatura por posição no ranking — régua de EXPORT_PAINEL #UF
+  const ordem = Object.keys(idx).sort((a, b) => idx[b] - idx[a]);
+  const temp = {};
+  ordem.forEach((uf, i) => {
+    const p = i + 1;
+    temp[uf] = p <= 1 ? "CRÍTICO" : p <= 4 ? "ATENÇÃO" : p <= 15 ? "MONITORAR" : "DESENVOLVER";
+  });
+
+  const colsUF = ["uf","clientes","visitas","ligacoes","com_contato","cobertura","indice","temperatura","pct_adesao_topo"];
+  blocos["#UF"] = {
+    cols: colsUF, header: colsUF,
+    rows: Object.keys(porUf).sort().map(uf => {
+      const v = porUf[uf];
+      return {
+        uf: uf,
+        clientes: String(v.clientes),
+        visitas: String(v.visitas),
+        ligacoes: String(v.ligacoes),
+        com_contato: String(v.com_contato),
+        cobertura: String(v.clientes ? v.com_contato / v.clientes : 0),
+        indice: String(idx[uf]),
+        temperatura: temp[uf],
+        pct_adesao_topo: ""
+      };
+    })
+  };
+
+  const colsT = ["territorio","representacao","clientes","visitas","ligacoes","com_contato","cobertura","indice","temperatura"];
+  blocos["#TERRITORIO"] = {
+    cols: colsT, header: colsT,
+    rows: Object.keys(porTerr).sort().map(k => {
+      const partes = k.split("|");
+      const v = porTerr[k];
+      return {
+        territorio: partes[0], representacao: partes[1],
+        clientes: String(v.clientes), visitas: String(v.visitas),
+        ligacoes: String(v.ligacoes), com_contato: String(v.com_contato),
+        cobertura: String(v.clientes ? v.com_contato / v.clientes : 0),
+        indice: "", temperatura: ""
+      };
+    })
+  };
+
+  return blocos;
+} 
   // ============ VALIDADOR ============
   function validar(blocos) {
     const testes = [];
