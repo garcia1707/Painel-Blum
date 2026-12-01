@@ -2050,13 +2050,15 @@ function abrirDrawer(uf) {
     const ligacoes = getRes("ligacoes");
     const comContato = getRes("clientes_com_contato");
      const cadencia = getGeral("Visitas por pessoa ativa por dia");
-    const kpis = h("div", { class: "grid g6" },
+    const kpis = h("div", { class: "grid g4" },
       kpi("Carteira mapeada", fmtInt(carteira ?? getRes("carteira")), "clientes na base", "DER"),
       kpi("Cobertura de contato", fmtPct(getRes("cobertura")), "com visita ou ligação", "DER"),
       kpi("Visitas", fmtInt(visitas), "no período", "MED"),
       kpi("Ligações", fmtInt(ligacoes), "no período", "MED"),
+      kpi("Clientes com visita", fmtInt(getRes("clientes_visita")), "ao menos uma visita", "MED"),
+      kpi("Clientes com ligação", fmtInt(getRes("clientes_ligacao")), "ao menos uma ligação", "MED"),
       kpi("Clientes com contato", fmtInt(comContato), "ao menos um registro", "DER"),
-            kpi("Cadência da unidade", cadencia ? fmtDec(toNum(cadencia.resultado), 2) : D, "visitas/dia por pessoa", "DER")
+      kpi("Cadência da unidade", cadencia ? fmtDec(toNum(cadencia.resultado), 2) : D, "visitas/dia por pessoa", "DER")
     );
     const tempCard = (() => {
       const ufs = rows("#UF");
