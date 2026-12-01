@@ -2142,7 +2142,9 @@ function abrirDrawer(uf) {
         tempCard
       ),
       h("div", { style: "display:flex;flex-direction:column;gap:18px;" }, fCarteira, fAlcance, fRitmo),
-      h("div", { class: "grid g2" }, velo, recCard)
+            h("div", { class: "grid g2" }, velo, recCard)
+    );
+  }
   function secao02() {
     const ufRows = rows("#UF");
     const tabUF = tabela("uf", [
