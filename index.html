@@ -2325,11 +2325,21 @@ function abrirDrawer(uf) {
     const ligacoes = getRes("ligacoes");
     const clientesLig = getRes("clientes_ligados");
          const jan3 = janela30();
-        const kpis = h("div", { class: "grid g4" },
-      kpi("Visitas · 30 dias", jan3 ? fmtInt(jan3.visitas) : D, jan3 ? jan3.ini + " a " + jan3.fim : "sem série diária", "DER"),
-      kpi("Ligações · 30 dias", jan3 ? fmtInt(jan3.ligacoes) : D, jan3 ? jan3.ini + " a " + jan3.fim : "sem série diária", "DER"),
-      kpi("Visitas · acumulado", fmtInt(visitas), "clientes visitados: " + fmtInt(clientesVis), "MED"),
-      kpi("Ligações · acumulado", fmtInt(ligacoes), "clientes ligados: " + fmtInt(clientesLig), "MED")
+            const faixaKpi = (titulo, nota, cls, cartoes) => h("div", { style: "display:flex;flex-direction:column;gap:10px;" },
+      h("div", { style: "display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;" },
+        h("div", { style: "font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);" }, titulo),
+        h("span", { class: "helper", style: "font-size:11px;" }, nota)),
+      h("div", { class: "grid " + cls }, cartoes));
+
+    const kpis = h("div", { style: "display:flex;flex-direction:column;gap:18px;" },
+      faixaKpi("Ritmo", jan3 ? jan3.ini + " a " + jan3.fim + " · 30 dias, ancorado no último dia com registro" : "sem série diária no arquivo", "g2", [
+        kpi("Visitas", jan3 ? fmtInt(jan3.visitas) : D, "no recorte de 30 dias", "DER"),
+        kpi("Ligações", jan3 ? fmtInt(jan3.ligacoes) : D, "no recorte de 30 dias", "DER")
+      ]),
+      faixaKpi("Acumulado", "desde o início da base — a data inicial não é declarada pelo arquivo", "g2", [
+        kpi("Visitas", fmtInt(visitas), "clientes visitados: " + fmtInt(clientesVis), "MED"),
+        kpi("Ligações", fmtInt(ligacoes), "clientes ligados: " + fmtInt(clientesLig), "MED")
+      ])
     );
     const tabVis = tabela("visrep", [
       { key: "representacao", label: "Representação" },
