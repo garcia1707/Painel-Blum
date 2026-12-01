@@ -1963,20 +1963,32 @@ function abrirDrawer(uf) {
         rows("#CLIENTES").forEach(r => {
           if (String(r.uf).toUpperCase() !== alvo) return;
           const rep = String(r.representacao || "SEM REPRESENTAÇÃO").toUpperCase().trim();
-          const a = acc[rep] = acc[rep] || { representacao: rep, clientes: 0, visitas: 0, ligacoes: 0, com_contato: 0 };
+          const a = acc[rep] = acc[rep] || { representacao: rep, clientes: 0, visitas: 0, ligacoes: 0, com_contato: 0, recorrentes: 0 };
           a.clientes += 1;
           a.visitas += toNum(r.qtd_visitas) || 0;
           a.ligacoes += toNum(r.qtd_ligacoes) || 0;
           if (String(r.tem_contato || "").toUpperCase().trim() === "SIM") a.com_contato += 1;
+          if ((toNum(r.qtd_visitas) || 0) >= 2) a.recorrentes += 1;
         });
-        return Object.values(acc).map(a => ({
-          representacao: a.representacao,
-          clientes: String(a.clientes),
-          visitas: String(a.visitas),
-          ligacoes: String(a.ligacoes),
-          cobertura: String(a.clientes ? a.com_contato / a.clientes : 0),
-          temperatura: a.visitas === 0 && a.ligacoes === 0 ? "SEM OPERAÇÃO" : ""
-        })).sort((x, y) => toNum(y.clientes) - toNum(x.clientes));
+                return Object.values(acc).map(a => {
+          const presenca = a.clientes ? a.com_contato / a.clientes : 0;
+          const densidade = a.clientes ? Math.min(1, (a.visitas + a.ligacoes) / (2 * a.clientes)) : 0;
+          const revisita = a.clientes ? a.recorrentes / a.clientes : 0;
+          const indice = 100 * (0.40 * presenca + 0.35 * densidade + 0.25 * revisita);
+          const semOperacao = a.visitas === 0 && a.ligacoes === 0;
+          return {
+            representacao: a.representacao,
+            clientes: String(a.clientes),
+            visitas: String(a.visitas),
+            ligacoes: String(a.ligacoes),
+            cobertura: String(a.clientes ? a.com_contato / a.clientes : 0),
+            atividade: semOperacao ? "SEM OPERAÇÃO"
+              : indice >= 60 ? "ESCALDANTE"
+              : indice >= 35 ? "QUENTE"
+              : indice >= 15 ? "MORNO" : "FRIO",
+            indice: indice.toFixed(0)
+          };
+        }).sort((x, y) => toNum(y.clientes) - toNum(x.clientes));
       }
       if (hasBloco("#UF_REP")) return rows("#UF_REP").filter(r => String(r.uf).toUpperCase() === alvo);
       return null;
@@ -1996,14 +2008,19 @@ function abrirDrawer(uf) {
           { key: "visitas", label: "Visitas", num: true, fmt: fmtInt },
           { key: "ligacoes", label: "Ligações", num: true, fmt: fmtInt },
           { key: "cobertura", label: "Cobertura", num: true, fmt: fmtPct },
-          { key: "temperatura", label: "Diagnóstico", render: (v) => {
+                    { key: "atividade", label: "Atividade", render: (v, row) => {
+              const COR = { "ESCALDANTE": "#B91C1C", "QUENTE": "#E8622A", "MORNO": "#F5B942", "FRIO": "#9CA3AF", "SEM OPERAÇÃO": "#D6D3CD" };
+              const ativo = v === "ESCALDANTE" || v === "QUENTE";
+              return h("span", { style: "display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;" },
+                h("span", { style: "width:9px;height:9px;border-radius:3px;background:" + (COR[v] || "#D6D3CD") + ";" }),
+                v + (v === "SEM OPERAÇÃO" ? "" : " · " + row.indice));
               if (!v) return h("span", { class: "helper" }, "—");
               const kk = tempKey(v);
               return h("span", { style: "display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;" },
                 h("span", { class: "temp-chip " + tempCls(kk) }), tempLabel(kk));
             } }
         ], paresUF, { empty: "Nenhuma representação registrada nesta UF." }),
-        h("p", { class: "helper" }, "SEM OPERAÇÃO indica carteira sem visita e sem ligação no período. Não é desempenho ruim — é ausência de operação.")
+                h("p", { class: "helper" }, "Atividade = 40% presença no CRM + 35% densidade de registro + 25% revisita. Faixas absolutas: FRIO abaixo de 15 · MORNO 15 a 35 · QUENTE 35 a 60 · ESCALDANTE acima de 60. SEM OPERAÇÃO indica carteira sem visita e sem ligação.")
       ));
     }
 
