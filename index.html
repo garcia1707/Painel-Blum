@@ -2127,6 +2127,11 @@ function abrirDrawer(uf) {
   }
         function secao01() {
     const jan = janela30();
+    const diagRows = rows("#DIAGNOSTICO");
+    const necessidadeMes = diagRows.reduce((a, r) => a + (toNum(r.necessidade_mes) || 0), 0);
+    const realizadoMes = diagRows.reduce((a, r) => a + (toNum(r.visitas_mes) || 0), 0);
+    const aderencia = necessidadeMes ? realizadoMes / necessidadeMes : null;
+    const lacunaMes = necessidadeMes ? necessidadeMes - realizadoMes : null;
     const carteira = hasBloco("#UF") ? sumCol("#UF", "clientes") : null;
     const visitas = getRes("visitas");
     const ligacoes = getRes("ligacoes");
@@ -2251,6 +2256,14 @@ function abrirDrawer(uf) {
       h("div", { style: "max-width:132px;margin:0 auto;" }, donLig), null, "s3");
 
     const linhaExtra = h("div", { class: "g12x eq" }, tempCard, rankCard, recCard, ligCard);
+               const cardAderencia = card("Aderência à cadência", "Visitas realizadas ÷ visitas que a carteira exige por mês", "DER",
+      h("div", { style: "display:flex;flex-direction:column;gap:5px;" },
+        h("div", { class: "kpi-value" }, aderencia != null ? fmtPct(aderencia) : D),
+        h("div", { class: "kpi-cap" }, fmtDec(realizadoMes, 1) + " de " + fmtDec(necessidadeMes, 1) + " visitas exigidas por mês"),
+        h("div", { class: "kpi-cap", style: "color:var(--bad);font-weight:800;" }, lacunaMes != null ? "Faltam " + fmtDec(lacunaMes, 1) + " visitas/mês" : D),
+        h("div", { class: "helper", style: "margin-top:8px;line-height:1.45;" },
+          "Mede visitas, não clientes. A cobertura de clientes é " + fmtPct(getRes("cobertura")) + ", no card ao lado. Volume não garante frequência por cliente — a regra de 90 dias ainda é NÃO MEDIDA.")
+      ), null, "s3");
 
     return h("section", { class: "section", "data-sec": 0 },
       sectionHead("01", "Visão geral", jan ? "Carteira, alcance acumulado e ritmo dos últimos 30 dias (" + jan.ini + " a " + jan.fim + ")." : "Leitura consolidada da carteira, da atividade e do ritmo da unidade."),
