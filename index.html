@@ -1958,9 +1958,6 @@ function abrirDrawer(uf) {
       ));
     }
 
-    if (!hasBloco("#UF_REP")) {
-       // Representações da UF: agrupa #CLIENTES quando disponível,
-    // com #UF_REP como reserva para arquivos ainda não migrados.
     const paresUF = (() => {
       if (hasBloco("#CLIENTES")) {
         const acc = {};
@@ -1985,6 +1982,7 @@ function abrirDrawer(uf) {
       if (hasBloco("#UF_REP")) return rows("#UF_REP").filter(r => String(r.uf).toUpperCase() === alvo);
       return null;
     })();
+
     if (!paresUF) {
       body.append(h("div", { class: "empty" }, "Sem dados por representação nesta UF — faltam #CLIENTES e #UF_REP no arquivo."));
     } else {
@@ -2010,12 +2008,11 @@ function abrirDrawer(uf) {
       ));
     }
 
-     d.classList.add("open");
+    d.classList.add("open");
     d.setAttribute("aria-hidden", "false");
     $("#scrim").classList.add("open");
     $("#drawerClose").focus();
   }
-
   function fecharDrawer() {
     $("#drawer").classList.remove("open");
     $("#drawer").setAttribute("aria-hidden", "true");
