@@ -2245,10 +2245,10 @@ function abrirDrawer(uf) {
         h("div", { style: "text-align:right;" }, h("div", { class: "num", style: "font-weight:700;font-size:16px;" }, fmtDec(v, 2)), h("div", { class: "helper" }, pctPiso != null ? fmtPct(pctPiso / 100) + " do piso" : "% do piso —"))
       );
     };
-    const veloCard = card("Velocímetro da unidade", "Três réguas com denominador explícito · piso " + (piso ?? D) + " e teto " + (teto ?? D) + " da meta BAU", "DER",
+   const reguaPessoa = reguas.find(r => String(r.metrica).toUpperCase().includes("POR PESSOA ATIVA"));
+    const veloCard = card("Velocímetro da unidade", "Visitas por pessoa ativa por dia · piso " + (piso ?? D) + " e teto " + (teto ?? D) + " da meta BAU", "DER",
       h("div", { class: "grid g2", style: "align-items:center;" },
-        gauge(reguas[0] ? toNum(reguas[0].resultado) : null, 6, piso, teto, "Velocímetro da unidade"),
-        h("div", {}, reguas.length ? reguas.map(reguaRow) : emptyBox("Sem réguas no bloco #VELOC_GERAL."))
+        gauge(reguaPessoa ? toNum(reguaPessoa.resultado) : null, 6, piso, teto, "Velocímetro da unidade"),
       ));
     const vrep = rows("#VELOC_REP");
     const maxV = Math.max(...vrep.map(r => toNum(r.visitas_dia) || 0), piso || 6, 1);
