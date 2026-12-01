@@ -2180,9 +2180,8 @@ function abrirDrawer(uf) {
     const cob = (() => {
       const sCom = getRes("clientes_visita") ?? D;
       const items = [
-        ["Clientes com visita", getRes("clientes_visita")],
-        ["Clientes com ligação", getRes("clientes_ligacao")],
-        ["Clientes com ambos", getRes("clientes_ambos")],
+        ["Clientes com visita", getRes("clientes_visitados")],
+        ["Clientes com ligação", getRes("clientes_ligados")],
         ["Com algum contato", getRes("clientes_com_contato")],
         ["Sem nenhum contato", getRes("clientes_sem_contato")]
       ];
