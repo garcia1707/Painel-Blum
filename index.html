@@ -2251,7 +2251,7 @@ function abrirDrawer(uf) {
         gauge(reguaPessoa ? toNum(reguaPessoa.resultado) : null, 6, piso, teto, "Velocímetro da unidade"),
       ));
     const vrep = rows("#VELOC_REP");
-    const maxV = Math.max(...vrep.map(r => toNum(r.visitas_dia) || 0), piso || 6, 1);
+        const maxV = Math.max(...vrep.map(r => toNum(r.visitas_dia) || 0), (piso || 6) * 2, 1);
     const barraRep = vrep.length ? h("div", { style: "display:flex;flex-direction:column;gap:8px;position:relative;" },
       vrep.map(r => {
         const v = toNum(r.visitas_dia) || 0;
@@ -2260,7 +2260,7 @@ function abrirDrawer(uf) {
           h("span", {}, r.representacao),
           h("div", { class: "bar-track", style: "position:relative;overflow:visible;" },
             h("div", { class: "bar-fill", style: "width:" + (v / maxV) * 100 + "%;" }),
-            piso != null ? h("div", { style: "position:absolute;top:-4px;bottom:-4px;width:2px;background:#111;left:calc(100% - 2px);" }) : null),
+                        piso != null ? h("div", { style: "position:absolute;top:-4px;bottom:-4px;width:2px;background:#111;left:50%;" }) : null,
           semOp
             ? h("span", { class: "num", style: "text-align:right;font-size:11px;font-weight:700;color:var(--muted);" }, "SEM OPERAÇÃO")
             : h("span", { class: "num", style: "text-align:right" }, fmtDec(r.visitas_dia, 2)));
