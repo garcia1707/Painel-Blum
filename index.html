@@ -2255,12 +2255,15 @@ function abrirDrawer(uf) {
     const barraRep = vrep.length ? h("div", { style: "display:flex;flex-direction:column;gap:8px;position:relative;" },
       vrep.map(r => {
         const v = toNum(r.visitas_dia) || 0;
-        return h("div", { class: "bar-row" },
+        const semOp = v === 0;
+        return h("div", { class: "bar-row", style: "grid-template-columns:150px 1fr 110px;" },
           h("span", {}, r.representacao),
-          h("div", { class: "bar-track", style: "position:relative;" },
+          h("div", { class: "bar-track", style: "position:relative;overflow:visible;" },
             h("div", { class: "bar-fill", style: "width:" + (v / maxV) * 100 + "%;" }),
-            piso != null ? h("div", { style: "position:absolute;top:-4px;bottom:-4px;width:2px;background:#111;left:" + (piso / maxV) * 100 + "%;" }) : null),
-          h("span", { class: "num", style: "text-align:right" }, fmtDec(r.visitas_dia, 2)));
+            piso != null ? h("div", { style: "position:absolute;top:-4px;bottom:-4px;width:2px;background:#111;left:calc(100% - 2px);" }) : null),
+          semOp
+            ? h("span", { class: "num", style: "text-align:right;font-size:11px;font-weight:700;color:var(--muted);" }, "SEM OPERAÇÃO")
+            : h("span", { class: "num", style: "text-align:right" }, fmtDec(r.visitas_dia, 2)));
       })) : emptyBox();
     const tabRep = tabela("velrep", [
       { key: "representacao", label: "Representação" },
