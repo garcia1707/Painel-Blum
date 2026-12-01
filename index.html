@@ -2216,7 +2216,7 @@ function abrirDrawer(uf) {
     const linhaRitmo = h("div", { class: "g12x eq" },
       kpiBar("s4", "Visitas", fmtInt(v30), "últimos 30 dias", "MED", (v30 || 0) / maxFluxo),
       kpiBar("s4", "Ligações", fmtInt(l30), "últimos 30 dias", "MED", (l30 || 0) / maxFluxo),
-      kpiBar("s4", "Cadência da unidade", fmtDec(cad30, 2), pctPisoCad != null ? fmtPct(pctPisoCad) + " do piso · por pessoa em 30 dias" : "por pessoa em 30 dias", "DER", pctPisoCad)
+      kpiBar("s4", "Cadência da unidade", fmtDec(cad30, 2), pctPisoCad != null ? fmtPct(pctPisoCad) + " do piso · por pessoa por dia útil" : "por pessoa por dia útil"
     );
 
     // Linha extra · Prioridade UF + Ranking + 2 roscas (4 × s3)
