@@ -2079,16 +2079,17 @@ function abrirDrawer(uf) {
     const velo = card("Velocímetro da unidade", "Visitas por dia · escala 0 a 6 · meta BAU 4 a 6", "DER",
       gauge(cadencia ? toNum(cadencia.resultado) : null, 6, 4, 6, "Velocímetro da unidade"),
       "Ponteiro em zero enquanto não houver arquivo.");
-    const rec = rows("#RECENCIA");
-    const recChips = ["Intocado", "1–30", "31–90", "acima de 90"];
-    const recMap = {};
-    rec.forEach(r => recMap[r.faixa] = r);
+      const rec = rows("#RECENCIA");
+    const recMax = Math.max(...rec.map(r => toNum(r.clientes) || 0), 1);
     const recCard = card("Recência da carteira", "Dias desde o último contato com o cliente", "MED",
-      h("div", { class: "chip-row" }, recChips.map(c => h("div", { class: "chip" },
-        h("span", { class: "chip-label" }, c + (c === "Intocado" ? "" : " dias")),
-        h("span", { class: "chip-value" }, recMap[c] ? fmtInt(recMap[c].clientes) : D),
-        h("span", { class: "helper" }, recMap[c] ? fmtPct(recMap[c].pct) + " da carteira" : "sem registro")
-      ))),
+      rec.length ? h("div", { style: "display:flex;flex-direction:column;gap:10px;" }, rec.map(r => {
+        const q = toNum(r.clientes) || 0;
+        return h("div", { class: "bar-row", style: "grid-template-columns:150px 1fr 110px;" },
+          h("span", {}, r.faixa),
+          h("div", { class: "bar-track" }, h("div", { class: "bar-fill", style: "width:" + (q / recMax) * 100 + "%;" })),
+          h("span", { class: "num", style: "text-align:right" }, fmtInt(q) + " · " + fmtPct(r.pct))
+        );
+      })) : emptyBox("Sem dados de recência no arquivo."),
       "Faixas de recência da carteira mapeada.");
    return h("section", { class: "section", "data-sec": 0 },
       sectionHead("01", "Visão geral", "Leitura consolidada da carteira, da atividade e do ritmo da unidade."),
