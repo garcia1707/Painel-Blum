@@ -2181,7 +2181,7 @@ function abrirDrawer(uf) {
       h("div", { style: "display:flex;flex-direction:column;gap:4px;" },
         gauge(cad30, 6, meta.bau_piso, meta.bau_teto, "Velocímetro da unidade"),
         h("div", {}, veloRows.map(([l, v]) => h("div", { class: "kpi-row", style: "border-bottom:1px solid var(--line);padding:4px 0;font-size:11.5px;" },
-          h("span", { class: "helper" }, l), h("strong", { class: "num" }, v))))));
+          h("span", { class: "helper" }, l), h("strong", { class: "num" }, v)))));
 
     const chaveData = (s) => {
       const t = String(s || "").trim();
