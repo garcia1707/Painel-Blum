@@ -2110,6 +2110,7 @@ function abrirDrawer(uf) {
     ), extra || null);
   }
   function secao01() {
+      function secao01() {
     const jan = janela30();
     const carteira = hasBloco("#UF") ? sumCol("#UF", "clientes") : null;
     const visitas = getRes("visitas");
@@ -2119,25 +2120,42 @@ function abrirDrawer(uf) {
     const pessoasAtivas = reguaPessoa ? toNum(reguaPessoa.denominador) : null;
     const cadencia = reguaPessoa ? toNum(reguaPessoa.resultado) : null;
     const cad30 = (jan && pessoasAtivas) ? jan.visitas / pessoasAtivas : cadencia;
+    const meta = { bau_piso: getMeta("bau_piso") ?? getMeta("piso"), bau_teto: getMeta("bau_teto") ?? getMeta("teto") };
+    const totalCarteira = carteira || getRes("carteira") || 0;
+
+    const kpiBar = (label, value, cap, tag, pct) => h("div", { class: "kpi" },
+      h("div", { class: "kpi-row" }, h("span", { class: "kpi-label" }, label), tag ? tagOrigem(tag) : null),
+      h("div", { class: "kpi-value" }, value),
+      pct != null ? h("div", { class: "bar-track", style: "height:5px;margin:2px 0 4px;" },
+        h("div", { class: "bar-fill", style: "width:" + Math.max(0, Math.min(100, pct * 100)) + "%;" })) : null,
+      h("div", { class: "kpi-cap" }, cap)
+    );
     const faixa = (titulo, periodo, cls, cartoes) => h("div", { style: "display:flex;flex-direction:column;gap:10px;" },
       h("div", { style: "display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;" },
         h("div", { style: "font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);" }, titulo),
         h("span", { class: "helper", style: "font-size:11px;" }, periodo)),
       h("div", { class: "grid " + cls }, cartoes));
+
     const fCarteira = faixa("Carteira", "foto de hoje, sem recorte de período", "g3", [
-      kpi("Carteira mapeada", fmtInt(carteira ?? getRes("carteira")), "clientes na base", "DER")
+      kpiBar("Carteira mapeada", fmtInt(totalCarteira), "clientes na base", "DER", null)
     ]);
     const fAlcance = faixa("Alcance", "acumulado desde o início do período — cresce com o tempo", "g4", [
-      kpi("Cobertura de contato", fmtPct(getRes("cobertura")), "com visita ou ligação, no acumulado", "DER"),
-      kpi("Clientes com visita", fmtInt(getRes("clientes_visitados")), "ao menos uma visita, no acumulado", "MED"),
-      kpi("Clientes com ligação", fmtInt(getRes("clientes_ligados")), "ao menos uma ligação, no acumulado", "MED"),
-      kpi("Clientes com contato", fmtInt(comContato), "ao menos um registro, no acumulado", "DER")
+      kpiBar("Cobertura de contato", fmtPct(getRes("cobertura")), "com visita ou ligação", "DER", toNum(getRes("cobertura"))),
+      kpiBar("Clientes com visita", fmtInt(getRes("clientes_visitados")), "ao menos uma visita", "MED", (totalCarteira && getRes("clientes_visitados") != null) ? getRes("clientes_visitados") / totalCarteira : null),
+      kpiBar("Clientes com ligação", fmtInt(getRes("clientes_ligados")), "ao menos uma ligação", "MED", (totalCarteira && getRes("clientes_ligados") != null) ? getRes("clientes_ligados") / totalCarteira : null),
+      kpiBar("Clientes com contato", fmtInt(comContato), "ao menos um registro", "DER", (totalCarteira && comContato != null) ? comContato / totalCarteira : null)
     ]);
+    const v30 = jan ? jan.visitas : visitas;
+    const l30 = jan ? jan.ligacoes : ligacoes;
+    const maxFluxo = Math.max(v30 || 0, l30 || 0, 1);
+    const pctPisoPessoa = (cad30 != null && meta.bau_piso) ? cad30 / meta.bau_piso : null;
+    const capCad = pctPisoPessoa != null ? "por pessoa em 30 dias · " + fmtPct(pctPisoPessoa) + " do piso" : "visitas por pessoa ativa em 30 dias";
     const fRitmo = faixa("Ritmo", jan ? jan.ini + " a " + jan.fim + " · 30 dias" : "sem série diária no arquivo", "g3", [
-      kpi("Visitas", fmtInt(jan ? jan.visitas : visitas), "últimos 30 dias", "MED"),
-      kpi("Ligações", fmtInt(jan ? jan.ligacoes : ligacoes), "últimos 30 dias", "MED"),
-      kpi("Cadência da unidade", fmtDec(cad30, 2), "visitas por pessoa ativa em 30 dias", "DER")
+      kpiBar("Visitas", fmtInt(v30), "últimos 30 dias", "MED", (v30 || 0) / maxFluxo),
+      kpiBar("Ligações", fmtInt(l30), "últimos 30 dias", "MED", (l30 || 0) / maxFluxo),
+      kpiBar("Cadência da unidade", fmtDec(cad30, 2), capCad, "DER", pctPisoPessoa)
     ]);
+
     const tempCard = (() => {
       const ufs = rows("#UF");
       const tot = {};
@@ -2151,33 +2169,63 @@ function abrirDrawer(uf) {
       )));
       return card("Clientes por prioridade da UF", "Carteira distribuída pelas 6 faixas de prioridade do estado", "DER",
         h("div", {}, body,
-          h("p", { class: "helper", style: "margin-top:12px;" }, "Faixas por posição no ranking de prioridade: CRÍTICO é a UF de maior índice; ATENÇÃO, da 2ª à 4ª; MONITORAR, da 5ª à 15ª; DESENVOLVER, da 16ª em diante. SEM UF reúne clientes sem estado informado. DESENVOLVER designa regiões de baixa massa de clientes e cobertura quase nula — são a cauda da operação, não regiões consolidadas.")));
+          h("p", { class: "helper", style: "margin-top:12px;" }, "CRÍTICO é a UF de maior índice; ATENÇÃO, da 2ª à 4ª; MONITORAR, da 5ª à 15ª; DESENVOLVER, da 16ª em diante. SEM UF reúne clientes sem estado informado.")));
     })();
-    const meta = { bau_piso: getMeta("bau_piso") ?? getMeta("piso"), bau_teto: getMeta("bau_teto") ?? getMeta("teto") };
+
+    const rankUf = rows("#UF")
+      .map(r => ({ uf: String(r.uf || D), clientes: toNum(r.clientes) || 0, cobertura: toNum(r.cobertura) }))
+      .sort((a, b) => b.clientes - a.clientes)
+      .slice(0, 8);
+    const maxUf = Math.max(...rankUf.map(r => r.clientes), 1);
+    const rankBody = rankUf.length ? h("div", { style: "display:flex;flex-direction:column;gap:8px;" },
+      rankUf.map(r => h("div", { class: "bar-row", style: "grid-template-columns:40px 1fr 120px;" },
+        h("span", { style: "font-weight:700;" }, r.uf),
+        h("div", { class: "bar-track" }, h("div", { class: "bar-fill", style: "width:" + (r.clientes / maxUf) * 100 + "%;" })),
+        h("span", { class: "num", style: "text-align:right" }, fmtInt(r.clientes) + " · " + fmtPct(r.cobertura))
+      ))) : emptyBox("Sem dados por UF.");
+    const rankCard = card("Onde está a carteira", "8 maiores UFs por clientes · barra = tamanho · ao lado, cobertura de contato", "DER", rankBody);
+
     const velo = card("Velocímetro da unidade", "Visitas por pessoa ativa por dia · últimos 30 dias · escala 0 a 6 · meta BAU " + (meta.bau_piso ?? D) + " a " + (meta.bau_teto ?? D), "DER",
       gauge(cad30, 6, meta.bau_piso, meta.bau_teto, "Velocímetro da unidade"),
       cad30 != null ? fmtDec(cad30, 2) + " visitas por pessoa ativa em 30 dias · acumulado do bloco: " + fmtDec(cadencia, 2) : D);
-    const rec = rows("#RECENCIA");
-    const recMax = Math.max(...rec.map(r => toNum(r.clientes) || 0), 1);
-    const recCard = card("Recência da carteira", "Dias desde o último contato com o cliente", "MED",
-      rec.length ? h("div", { style: "display:flex;flex-direction:column;gap:10px;" }, rec.map(r => {
-        const q = toNum(r.clientes) || 0;
-        return h("div", { class: "bar-row", style: "grid-template-columns:150px 1fr 110px;" },
-          h("span", {}, r.faixa),
-          h("div", { class: "bar-track" }, h("div", { class: "bar-fill", style: "width:" + (q / recMax) * 100 + "%;" })),
-          h("span", { class: "num", style: "text-align:right" }, fmtInt(q) + " · " + fmtPct(r.pct))
-        );
-      })) : emptyBox("Sem dados de recência no arquivo."),
-      "Faixas de recência da carteira mapeada.");
+
+    const chaveData = (s) => {
+      const t = String(s || "").trim();
+      const a = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (a) return a[1] + a[2] + a[3];
+      const b = t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (!b) return "00000000";
+      return String(b[3]).padStart(4, "20") + String(b[2]).padStart(2, "0") + String(b[1]).padStart(2, "0");
+    };
+    const serie30 = rows("#CONTATO_DIA").slice().sort((a, b) => chaveData(a.data).localeCompare(chaveData(b.data))).slice(-30);
+    const grafSerie = serie30.length ? linhas(serie30.map(r => String(r.data || "").slice(0, 10)), [
+      { name: "Visitas", color: "#E8622A", values: serie30.map(r => toNum(r.visitas)) },
+      { name: "Ligações", color: "#3A3A3A", values: serie30.map(r => toNum(r.ligacoes)), dash: "5 3" }
+    ]) : emptyBox("Sem série diária no arquivo.");
+    const serieCard = card("Ritmo diário", "Visitas e ligações, dia a dia, na mesma escala", "MED", grafSerie,
+      "Dia sem registro é dia sem operação, não erro de dados.");
+
+    const donRec = donut(rows("#RECENCIA").map(r => ({ label: r.faixa, valor: r.clientes })), { legendaCentro: "clientes", aria: "Composição da recência da carteira" });
+    const donLig = donut(rows("#LIGTIPO").map(r => ({ label: r.categoria, valor: r.ligacoes })), { legendaCentro: "ligações", aria: "Ligações por categoria" });
+    const composicao = card("Composição", "Recência da carteira e ligações por categoria", "DER",
+      h("div", { class: "grid g2" },
+        h("div", {}, h("h4", { style: "margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);" }, "Recência"), donRec),
+        h("div", {}, h("h4", { style: "margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);" }, "Ligações por categoria"), donLig)
+      ));
+
     return h("section", { class: "section", "data-sec": 0 },
       sectionHead("01", "Visão geral", jan ? "Carteira, alcance acumulado e ritmo dos últimos 30 dias (" + jan.ini + " a " + jan.fim + "). Cada faixa tem a sua régua." : "Leitura consolidada da carteira, da atividade e do ritmo da unidade."),
-           h("div", { class: "grid g3" },
+      h("div", { class: "grid g3" },
         card("Mapa do Brasil por UF", "Cor por temperatura do estado · clique para abrir o diagnóstico", "DER", mapaBrasil(rows("#UF")),
           h("div", { class: "legend" }, TEMPS.map(t => h("span", {}, h("span", { class: "temp-chip " + t.cls }), t.label))), "span-2"),
         tempCard
       ),
-      h("div", { style: "display:flex;flex-direction:column;gap:18px;" }, fCarteira, fAlcance, fRitmo),
-            h("div", { class: "grid g2" }, velo, recCard)
+      fCarteira,
+      fAlcance,
+      fRitmo,
+      h("div", { class: "grid g2" }, rankCard, velo),
+      serieCard,
+      composicao
     );
   }
   function secao02() {
