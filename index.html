@@ -1497,7 +1497,8 @@ dialog.dlg::backdrop{background:rgba(17,17,17,.45);}
   function limparSalvo() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
 
   function aplicarCarga(text, nomeArq, quando) {
-    const blocos = parseCSV(text);
+    let blocos = parseCSV(text);
+   blocos = agregar(blocos);
     const val = validar(blocos);
     dados = { blocos, nomeArq, carregadoEm: quando, validacao: val, bloqueado: !val.ok };
     renderTudo();
