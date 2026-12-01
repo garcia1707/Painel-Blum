@@ -2039,7 +2039,7 @@ function abrirDrawer(uf) {
       kpi("Visitas", fmtInt(visitas), "no período", "MED"),
       kpi("Ligações", fmtInt(ligacoes), "no período", "MED"),
       kpi("Clientes com contato", fmtInt(comContato), "ao menos um registro", "DER"),
-      kpi("Cadência da unidade", cadencia ? fmtDec(toNum(cadencia.resultado), 2) : D, "visitas/dia na operação", "DER")
+            kpi("Cadência da unidade", cadencia ? fmtDec(toNum(cadencia.resultado), 2) : D, "visitas/dia por pessoa", "DER")
     );
     const tempCard = (() => {
       const ufs = rows("#UF");
