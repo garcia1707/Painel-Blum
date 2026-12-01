@@ -1734,11 +1734,24 @@ function agregar(blocos) {
   }
   function abrirMenu() { $("#sidebar").classList.add("open"); $("#scrim").classList.add("open"); $("#menuBtn").setAttribute("aria-expanded", "true"); }
   function fecharMenu() { $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false"); }
-     // Janela de 30 dias ancorada no último dia com registro no #CONTATO_DIA.
+       // Janela de 30 dias ancorada no último dia com registro no #CONTATO_DIA.
   function janela30() {
+    const iso = (v) => {
+      const s = String(v == null ? "" : v).trim();
+      if (!s) return null;
+      const a = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (a) return a[1] + "-" + a[2] + "-" + a[3];
+      const b = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (!b) return null;
+      let d = +b[1], m = +b[2], y = +b[3];
+      if (y < 100) y += 2000;
+      if (m > 12) { const t = d; d = m; m = t; }
+      if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+      return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    };
     const cd = rows("#CONTATO_DIA")
-      .map(r => ({ data: String(r.data || "").slice(0, 10), visitas: toNum(r.visitas) || 0, ligacoes: toNum(r.ligacoes) || 0 }))
-      .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.data))
+      .map(r => ({ data: iso(r.data), visitas: toNum(r.visitas) || 0, ligacoes: toNum(r.ligacoes) || 0 }))
+      .filter(r => r.data)
       .sort((a, b) => a.data.localeCompare(b.data));
     if (!cd.length) return null;
     const fim = cd[cd.length - 1].data;
@@ -1752,7 +1765,7 @@ function agregar(blocos) {
       visitas: sel.reduce((a, r) => a + r.visitas, 0),
       ligacoes: sel.reduce((a, r) => a + r.ligacoes, 0)
     };
-  }
+    }
   // ============ COMPONENTES ============
   function kpi(label, value, cap, tag) {
     return h("div", { class: "kpi" },
