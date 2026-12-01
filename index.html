@@ -1321,7 +1321,6 @@ dialog.dlg::backdrop{background:rgba(17,17,17,.45);}
   // ============ CONTRATO (estrutura, sem números) ============
   const BLOCOS = [
     { nome: "#UF", cols: ["uf","clientes","visitas","ligacoes","com_contato","cobertura","indice","temperatura","pct_adesao_topo"], obrig: true, feeds: "Mapa, tabela por UF, reconciliação e drill-down." },
-{ nome: "#UF_REP", cols: ["uf","representacao","clientes","visitas","ligacoes","com_contato","cobertura","temperatura"], obrig: false, feeds: "Popup de drill-down do mapa: representações por UF." },
     { nome: "#TERRITORIO", cols: ["territorio","representacao","clientes","visitas","ligacoes","com_contato","cobertura","indice","temperatura"], obrig: true, feeds: "Tabela de territórios." },
     { nome: "#ADCABC", cols: ["uf","clientes_topo","visitados_topo","clientes_cauda","visitados_cauda"], obrig: true, feeds: "Adesão ABC por UF." },
     { nome: "#VISITA", cols: ["representacao","visitas","clientes_visitados"], obrig: true, feeds: "Visitas por representação e KPI de visitas." },
