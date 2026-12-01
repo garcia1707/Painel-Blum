@@ -2136,12 +2136,13 @@ function abrirDrawer(uf) {
       "Faixas de recência da carteira mapeada.");
     return h("section", { class: "section", "data-sec": 0 },
       sectionHead("01", "Visão geral", jan ? "Carteira, alcance acumulado e ritmo dos últimos 30 dias (" + jan.ini + " a " + jan.fim + "). Cada faixa tem a sua régua." : "Leitura consolidada da carteira, da atividade e do ritmo da unidade."),
-      card("Mapa do Brasil por UF", "Cor por temperatura do estado · clique para abrir o diagnóstico", "DER", mapaBrasil(rows("#UF")),
-        h("div", { class: "legend" }, TEMPS.map(t => h("span", {}, h("span", { class: "temp-chip " + t.cls }), t.label)))),
+           h("div", { class: "grid g3" },
+        card("Mapa do Brasil por UF", "Cor por temperatura do estado · clique para abrir o diagnóstico", "DER", mapaBrasil(rows("#UF")),
+          h("div", { class: "legend" }, TEMPS.map(t => h("span", {}, h("span", { class: "temp-chip " + t.cls }), t.label))), "span-2"),
+        tempCard
+      ),
       h("div", { style: "display:flex;flex-direction:column;gap:18px;" }, fCarteira, fAlcance, fRitmo),
-      h("div", { class: "grid g3" }, tempCard, velo, recCard)
-    );
-  }
+      h("div", { class: "grid g2" }, velo, recCard)
   function secao02() {
     const ufRows = rows("#UF");
     const tabUF = tabela("uf", [
