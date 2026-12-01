@@ -1530,7 +1530,88 @@ function agregar(blocos) {
       };
     })
   };
+  // ---- LOTE 2 · visitas, ligações, categoria e série diária ----
+  const bloco = (cols, rws) => ({ cols: cols, header: cols, rows: rws });
 
+  const isoData = (v) => {
+    const s = String(v == null ? "" : v).trim();
+    if (!s) return null;
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) return iso[1] + "-" + iso[2] + "-" + iso[3];
+    const p = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+    if (!p) return null;
+    let a = +p[1], b = +p[2], y = +p[3];
+    if (y < 100) y += 2000;
+    const d = a > 12 ? a : b;
+    const m = a > 12 ? b : a;
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  };
+
+  const vis = blocos["#VISITAS"] ? blocos["#VISITAS"].rows : null;
+  const lig = blocos["#LIGACOES"] ? blocos["#LIGACOES"].rows : null;
+
+  if (vis && vis.length) {
+    const cnt = {}, quem = {};
+    vis.forEach(r => {
+      const rep = up(r.representacao) || "SEM REPRESENTAÇÃO";
+      cnt[rep] = (cnt[rep] || 0) + 1;
+      (quem[rep] = quem[rep] || new Set()).add(up(r.cliente_norm || r.Cliente));
+    });
+    blocos["#VISITA"] = bloco(
+      ["representacao", "visitas", "clientes_visitados"],
+      Object.keys(cnt).sort().map(rep => ({
+        representacao: rep,
+        visitas: String(cnt[rep]),
+        clientes_visitados: String(quem[rep].size)
+      }))
+    );
+  }
+
+  if (lig && lig.length) {
+    const cnt = {}, quem = {}, cat = {};
+    lig.forEach(r => {
+      const rep = up(r.representacao) || "SEM REPRESENTAÇÃO";
+      cnt[rep] = (cnt[rep] || 0) + 1;
+      (quem[rep] = quem[rep] || new Set()).add(up(r.cliente_norm || r.Cliente));
+      const c = up(r.Categoria) || "SEM CATEGORIA";
+      cat[c] = (cat[c] || 0) + 1;
+    });
+    blocos["#LIGACAO"] = bloco(
+      ["representacao", "ligacoes", "clientes_ligados"],
+      Object.keys(cnt).sort().map(rep => ({
+        representacao: rep,
+        ligacoes: String(cnt[rep]),
+        clientes_ligados: String(quem[rep].size)
+      }))
+    );
+    const totCat = Object.values(cat).reduce((a, b) => a + b, 0) || 1;
+    blocos["#LIGTIPO"] = bloco(
+      ["categoria", "ligacoes", "pct"],
+      Object.keys(cat).sort((a, b) => cat[b] - cat[a]).map(c => ({
+        categoria: c,
+        ligacoes: String(cat[c]),
+        pct: String(cat[c] / totCat)
+      }))
+    );
+  }
+
+  const dV = {}, dL = {};
+  (vis || []).forEach(r => { const d = isoData(r.data_dt); if (d) dV[d] = (dV[d] || 0) + 1; });
+  (lig || []).forEach(r => { const d = isoData(r.data_dt); if (d) dL[d] = (dL[d] || 0) + 1; });
+  const dias = Array.from(new Set([...Object.keys(dV), ...Object.keys(dL)])).sort();
+  if (dias.length) {
+    blocos["#CONTATO_DIA"] = bloco(
+      ["data", "visitas", "ligacoes", "total"],
+      dias.map(d => ({
+        data: d,
+        visitas: String(dV[d] || 0),
+        ligacoes: String(dL[d] || 0),
+        total: String((dV[d] || 0) + (dL[d] || 0))
+      }))
+    );
+  }
+   
   return blocos;
 } 
   // ============ VALIDADOR ============
