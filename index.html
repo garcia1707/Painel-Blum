@@ -2117,7 +2117,7 @@ function abrirDrawer(uf) {
           }
           return h("span", {}, h("span", { class: "temp-chip " + tempCls(tempKey(v)) }), v || D);
         } }
-      { key: "pct_adesao_topo", label: "% adesão TOPO", num: true, fmt: fmtPct }
+      { key: "temperatura", label: "Temperatura", render: (v) => h("span", {}, h("span", { class: "temp-chip " + tempCls(tempKey(v)) }), v || D) },
     ], ufRows, {
       empty: "Sem dados por UF.",
       total: ufRows.length ? {
