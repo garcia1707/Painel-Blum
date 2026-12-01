@@ -2071,9 +2071,9 @@ function abrirDrawer(uf) {
         h("div", { class: "bar-track" }, h("div", { class: "bar-fill", style: "width:" + (totalC ? (tot[t.key] / totalC) * 100 : 0) + "%;background:" + getComputedStyle(document.documentElement).getPropertyValue("--accent") + ";" })),
         h("span", { class: "num", style: "text-align:right" }, fmtInt(tot[t.key]))
       )));
-      return card("Distribuição por temperatura", "Clientes por faixa de temperatura da UF", "DER",
+            return card("Clientes por prioridade da UF", "Carteira distribuída pelas 6 faixas de prioridade do estado", "DER",
         h("div", {}, body,
-          h("p", { class: "helper", style: "margin-top:12px;" }, "DESENVOLVER designa regiões de baixa massa de clientes e cobertura quase nula. São a cauda da operação, não regiões consolidadas.")));
+          h("p", { class: "helper", style: "margin-top:12px;" }, "Faixas por posição no ranking de prioridade: CRÍTICO é a UF de maior índice; ATENÇÃO, da 2ª à 4ª; MONITORAR, da 5ª à 15ª; DESENVOLVER, da 16ª em diante. SEM UF reúne clientes sem estado informado. DESENVOLVER designa regiões de baixa massa de clientes e cobertura quase nula — são a cauda da operação, não regiões consolidadas.")));
     })();
     const meta = { bau_piso: getMeta("bau_piso") ?? getMeta("piso"), bau_teto: getMeta("bau_teto") ?? getMeta("teto") };
     const velo = card("Velocímetro da unidade", "Visitas por dia · escala 0 a 6 · meta BAU 4 a 6", "DER",
