@@ -1734,7 +1734,25 @@ function agregar(blocos) {
   }
   function abrirMenu() { $("#sidebar").classList.add("open"); $("#scrim").classList.add("open"); $("#menuBtn").setAttribute("aria-expanded", "true"); }
   function fecharMenu() { $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false"); }
-
+     // Janela de 30 dias ancorada no último dia com registro no #CONTATO_DIA.
+  function janela30() {
+    const cd = rows("#CONTATO_DIA")
+      .map(r => ({ data: String(r.data || "").slice(0, 10), visitas: toNum(r.visitas) || 0, ligacoes: toNum(r.ligacoes) || 0 }))
+      .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.data))
+      .sort((a, b) => a.data.localeCompare(b.data));
+    if (!cd.length) return null;
+    const fim = cd[cd.length - 1].data;
+    const d = new Date(fim + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() - 29);
+    const ini = d.toISOString().slice(0, 10);
+    const sel = cd.filter(r => r.data >= ini && r.data <= fim);
+    return {
+      ini, fim,
+      comRegistro: sel.length,
+      visitas: sel.reduce((a, r) => a + r.visitas, 0),
+      ligacoes: sel.reduce((a, r) => a + r.ligacoes, 0)
+    };
+  }
   // ============ COMPONENTES ============
   function kpi(label, value, cap, tag) {
     return h("div", { class: "kpi" },
@@ -2050,11 +2068,12 @@ function abrirDrawer(uf) {
     const ligacoes = getRes("ligacoes");
     const comContato = getRes("clientes_com_contato");
      const cadencia = getGeral("Visitas por pessoa ativa por dia");
+     const jan = janela30();
     const kpis = h("div", { class: "grid g4" },
       kpi("Carteira mapeada", fmtInt(carteira ?? getRes("carteira")), "clientes na base", "DER"),
       kpi("Cobertura de contato", fmtPct(getRes("cobertura")), "com visita ou ligação", "DER"),
-      kpi("Visitas", fmtInt(visitas), "no período", "MED"),
-      kpi("Ligações", fmtInt(ligacoes), "no período", "MED"),
+      kpi("Visitas", fmtInt(jan ? jan.visitas : visitas), jan ? "últimos 30 dias · acumulado " + fmtInt(visitas) : "no período", "MED"),
+      kpi("Ligações", fmtInt(jan ? jan.ligacoes : ligacoes), jan ? "últimos 30 dias · acumulado " + fmtInt(ligacoes) : "no período", "MED"),
       kpi("Clientes com visita", fmtInt(getRes("clientes_visitados")), "ao menos uma visita", "MED"),
       kpi("Clientes com ligação", fmtInt(getRes("clientes_ligados")), "ao menos uma ligação", "MED"),
       kpi("Clientes com contato", fmtInt(comContato), "ao menos um registro", "DER"),
@@ -2092,7 +2111,7 @@ function abrirDrawer(uf) {
       })) : emptyBox("Sem dados de recência no arquivo."),
       "Faixas de recência da carteira mapeada.");
    return h("section", { class: "section", "data-sec": 0 },
-      sectionHead("01", "Visão geral", "Leitura consolidada da carteira, da atividade e do ritmo da unidade."),
+            sectionHead("01", "Visão geral", jan ? "Carteira consolidada · atividade medida de " + jan.ini + " a " + jan.fim + " (" + jan.comRegistro + " dias com registro) · acumulado do período como referência." : "Leitura consolidada da carteira, da atividade e do ritmo da unidade."),
       card("Mapa do Brasil por UF", "Cor por temperatura do estado · clique para abrir o diagnóstico", "DER", mapaBrasil(rows("#UF")),
         h("div", { class: "legend" }, TEMPS.map(t => h("span", {}, h("span", { class: "temp-chip " + t.cls }), t.label)))),
       kpis,
@@ -2162,9 +2181,12 @@ function abrirDrawer(uf) {
     const clientesVis = getRes("clientes_visitados");
     const ligacoes = getRes("ligacoes");
     const clientesLig = getRes("clientes_ligados");
-    const kpis = h("div", { class: "grid g2" },
-      kpi("Visitas", fmtInt(visitas), "clientes visitados: " + fmtInt(clientesVis), "MED"),
-      kpi("Ligações", fmtInt(ligacoes), "clientes ligados: " + fmtInt(clientesLig), "MED")
+         const jan3 = janela30();
+        const kpis = h("div", { class: "grid g4" },
+      kpi("Visitas · 30 dias", jan3 ? fmtInt(jan3.visitas) : D, jan3 ? jan3.ini + " a " + jan3.fim : "sem série diária", "DER"),
+      kpi("Ligações · 30 dias", jan3 ? fmtInt(jan3.ligacoes) : D, jan3 ? jan3.ini + " a " + jan3.fim : "sem série diária", "DER"),
+      kpi("Visitas · acumulado", fmtInt(visitas), "clientes visitados: " + fmtInt(clientesVis), "MED"),
+      kpi("Ligações · acumulado", fmtInt(ligacoes), "clientes ligados: " + fmtInt(clientesLig), "MED")
     );
     const tabVis = tabela("visrep", [
       { key: "representacao", label: "Representação" },
