@@ -2032,7 +2032,7 @@ function abrirDrawer(uf) {
     const visitas = getRes("visitas");
     const ligacoes = getRes("ligacoes");
     const comContato = getRes("clientes_com_contato");
-    const cadencia = getGeral("Visitas por dia na operação inteira");
+     const cadencia = getGeral("Visitas por pessoa ativa por dia");
     const kpis = h("div", { class: "grid g6" },
       kpi("Carteira mapeada", fmtInt(carteira ?? getRes("carteira")), "clientes na base", "DER"),
       kpi("Cobertura de contato", fmtPct(getRes("cobertura")), "com visita ou ligação", "DER"),
