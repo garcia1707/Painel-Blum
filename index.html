@@ -2623,9 +2623,21 @@ function abrirDrawer(uf) {
       { key: "uf", label: "UF" },
       { key: "clientes_topo", label: "Clientes TOPO", num: true, fmt: fmtInt },
       { key: "visitados_topo", label: "Visitados TOPO", num: true, fmt: fmtInt },
-      { key: "adesao_topo", label: "% adesão TOPO", num: true, raw: (r) => toNum(r.visitados_topo) / toNum(r.clientes_topo), fmt: (v) => fmtPct(v) },
-      { key: "clientes_cauda", label: "Clientes CAUDA", num: true, fmt: fmtInt },
-      { key: "visitados_cauda", label: "Visitados CAUDA", num: true, fmt: fmtInt },
+      { key: "adesao_topo", label: "% adesão TOPO", num: true,
+  raw: (r) => toNum(r.visitados_topo) / toNum(r.clientes_topo),
+  render: (v, r) => (toNum(r.clientes_topo) || 0) === 0
+    ? h("span", { class: "helper", style: "font-size:11px;" }, "SEM TOPO")
+    : fmtPct(v) },
+{ key: "adesao_cauda", label: "% adesão CAUDA", num: true,
+  raw: (r) => toNum(r.visitados_cauda) / toNum(r.clientes_cauda),
+  render: (v, r) => (toNum(r.clientes_cauda) || 0) === 0
+    ? h("span", { class: "helper", style: "font-size:11px;" }, "SEM CAUDA")
+    : fmtPct(v) },
+{ key: "aderencia", label: "Índice de aderência", num: true,
+  raw: (r) => { const a = toNum(r.visitados_topo) / toNum(r.clientes_topo), b = toNum(r.visitados_cauda) / toNum(r.clientes_cauda); return b ? a / b : null; },
+  render: (v, r) => (toNum(r.visitados_cauda) || 0) === 0
+    ? h("span", { class: "helper", style: "font-size:11px;" }, "SEM VISITA NA CAUDA")
+    : fmtDec(v, 2) }
       { key: "adesao_cauda", label: "% adesão CAUDA", num: true, raw: (r) => toNum(r.visitados_cauda) / toNum(r.clientes_cauda), fmt: (v) => fmtPct(v) },
       { key: "aderencia", label: "Índice de aderência", num: true, raw: (r) => { const a = toNum(r.visitados_topo) / toNum(r.clientes_topo), b = toNum(r.visitados_cauda) / toNum(r.clientes_cauda); return b ? a / b : null; }, fmt: (v) => fmtDec(v, 2) }
     ], adc, { empty: "Sem dados de adesão ABC." });
