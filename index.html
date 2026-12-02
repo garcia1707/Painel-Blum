@@ -2638,8 +2638,6 @@ function abrirDrawer(uf) {
   render: (v, r) => (toNum(r.visitados_cauda) || 0) === 0
     ? h("span", { class: "helper", style: "font-size:11px;" }, "SEM VISITA NA CAUDA")
     : fmtDec(v, 2) }
-      { key: "adesao_cauda", label: "% adesão CAUDA", num: true, raw: (r) => toNum(r.visitados_cauda) / toNum(r.clientes_cauda), fmt: (v) => fmtPct(v) },
-      { key: "aderencia", label: "Índice de aderência", num: true, raw: (r) => { const a = toNum(r.visitados_topo) / toNum(r.clientes_topo), b = toNum(r.visitados_cauda) / toNum(r.clientes_cauda); return b ? a / b : null; }, fmt: (v) => fmtDec(v, 2) }
     ], adc, { empty: "Sem dados de adesão ABC." });
     return h("section", { class: "section", "data-sec": 5 },
       sectionHead("06", "Estrutura", "Atribuição da carteira, especificadores e aderência da visita à classificação ABC."),
