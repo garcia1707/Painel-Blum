@@ -1420,6 +1420,7 @@ dialog.dlg::backdrop{background:rgba(17,17,17,.45);}
   const rows = (n) => (dados && dados.blocos[n]) ? dados.blocos[n].rows : [];
   const sumCol = (n, col) => rows(n).reduce((a, r) => a + (toNum(r[col]) || 0), 0);
   const getRes = (metrica) => { const r = rows("#RESUMO").find(x => x.metrica === metrica); return r ? toNum(r.valor) : null; };
+  const getJanela30 = (metrica) => { const r = rows("#JANELA30").find(x => x.metrica === metrica); return r ? toNum(r.valor) : null; };
   const getMeta = (p) => { const r = rows("#META").find(x => x.parametro === p); return r ? toNum(r.valor) : null; };
   const getRecon = (m) => { const r = rows("#RECON").find(x => x.metrica === m); return r ? toNum(r.valor) : null; };
   const getGeral = (m) => { const r = rows("#VELOC_GERAL").find(x => x.metrica === m); return r || null; };
@@ -2130,7 +2131,10 @@ function abrirDrawer(uf) {
     const carteira = hasBloco("#UF") ? sumCol("#UF", "clientes") : null;
     const visitas = getRes("visitas");
     const ligacoes = getRes("ligacoes");
-    const comContato = getRes("clientes_com_contato");
+    const comContato = getJanela30("clientes_contato_30d") ?? getRes("clientes_com_contato");
+    const cob30 = getJanela30("cobertura_30d") ?? getRes("cobertura");
+    const vis30cli = getJanela30("clientes_visita_30d") ?? getRes("clientes_visitados");
+    const lig30cli = getJanela30("clientes_ligacao_30d") ?? getRes("clientes_ligados");
     const reguaPessoa = getGeral("Visitas por pessoa ativa por dia");
     const cadencia = reguaPessoa ? toNum(reguaPessoa.resultado) : null;
     const cad30 = cadencia;
@@ -2253,10 +2257,10 @@ function abrirDrawer(uf) {
       cell(7, mapCard),
       cell(5, colunaDireita),
       carteiraStrip,
-      kpiBar(3, "Cobertura de contato", fmtPct(getRes("cobertura")), "com visita ou ligação", "DER", toNum(getRes("cobertura"))),
-      kpiBar(3, "Clientes com visita", fmtInt(getRes("clientes_visitados")), "ao menos uma visita", "MED", (totalCarteira && getRes("clientes_visitados") != null) ? getRes("clientes_visitados") / totalCarteira : null),
-      kpiBar(3, "Clientes com ligação", fmtInt(getRes("clientes_ligados")), "ao menos uma ligação", "MED", (totalCarteira && getRes("clientes_ligados") != null) ? getRes("clientes_ligados") / totalCarteira : null),
-      kpiBar(3, "Clientes com contato", fmtInt(comContato), "ao menos um registro", "DER", (totalCarteira && comContato != null) ? comContato / totalCarteira : null),
+      kpiBar(3, "Cobertura de contato", fmtPct(cob30), "com visita ou ligação · 30 dias", "DER", toNum(cob30)),
+      kpiBar(3, "Clientes com visita", fmtInt(vis30cli), "ao menos uma visita · 30 dias", "MED", (totalCarteira && vis30cli != null) ? vis30cli / totalCarteira : null),
+      kpiBar(3, "Clientes com ligação", fmtInt(lig30cli), "ao menos uma ligação · 30 dias", "MED", (totalCarteira && lig30cli != null) ? lig30cli / totalCarteira : null),
+      kpiBar(3, "Clientes com contato", fmtInt(comContato), "ao menos um registro · 30 dias", "DER", (totalCarteira && comContato != null) ? comContato / totalCarteira : null),
       kpiBar(3, "Visitas", fmtInt(v30), "últimos 30 dias", "MED", (v30 || 0) / maxFluxo),
       kpiBar(3, "Ligações", fmtInt(l30), "últimos 30 dias", "MED", (l30 || 0) / maxFluxo),
       kpiBar(3, "Cadência", fmtDec(cad30, 2), pctPisoCad != null ? fmtPct(pctPisoCad) + " do piso · por pessoa por dia útil" : "por pessoa por dia útil", "DER", pctPisoCad),
