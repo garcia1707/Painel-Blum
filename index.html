@@ -1783,16 +1783,7 @@ function agregar(blocos) {
       ligacoes: sel.reduce((a, r) => a + r.ligacoes, 0)
     };
   }
-    const ini = d.toISOString().slice(0, 10);
-    const sel = cd.filter(r => r.data >= ini && r.data <= fim);
-    return {
-      ini, fim,
-      comRegistro: sel.length,
-      visitas: sel.reduce((a, r) => a + r.visitas, 0),
-      ligacoes: sel.reduce((a, r) => a + r.ligacoes, 0)
-    };
-    }
-  // ============ COMPONENTES ============
+   // ============ COMPONENTES ============
   function kpi(label, value, cap, tag) {
     return h("div", { class: "kpi" },
       h("div", { class: "kpi-row" }, h("span", { class: "kpi-label" }, label), tag ? tagOrigem(tag) : null),
