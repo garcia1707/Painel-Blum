@@ -2468,8 +2468,8 @@ function abrirDrawer(uf) {
     const diagTab = tabela("diag", [
       { key: "representacao", label: "Representação" },
       { key: "clientes", label: "Clientes", num: true, fmt: fmtInt },
-      { key: "necessidade_mes", label: "Necessidade/mês", num: true, fmt: fmtInt },
-      { key: "visitas_mes", label: "Visitas/mês", num: true, fmt: fmtInt },
+      { key: "necessidade_mes", label: "Necessidade/mês", num: true, fmt: (v) => fmtDec(v, 1) },
+      { key: "visitas_mes", label: "Visitas/mês", num: true, fmt: (v) => fmtDec(v, 1) },
       { key: "ciclo_meses", label: "Ciclo (meses)", num: true, fmt: (v) => fmtDec(v, 1) },
       { key: "diagnostico", label: "Diagnóstico", render: (v) => {
         const k = tempKey(v);
