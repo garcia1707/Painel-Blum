@@ -1335,6 +1335,7 @@ dialog.dlg::backdrop{background:rgba(17,17,17,.45);}
   const BLOCOS = [
     { nome: "#UF", cols: ["uf","clientes","visitas","ligacoes","com_contato","cobertura","indice","temperatura","pct_adesao_topo"], obrig: true, feeds: "Mapa, tabela por UF, reconciliação e drill-down." },
     { nome: "#TERRITORIO", cols: ["territorio","representacao","clientes","visitas","ligacoes","com_contato","cobertura","indice","temperatura"], obrig: true, feeds: "Tabela de territórios." },
+    { nome: "#UF_REP", cols: ["uf","representacao","clientes","visitas","ligacoes","com_contato","cobertura","atividade","indice"], obrig: false, feeds: "Drill-down por UF: representações que atuam em cada estado." },
     { nome: "#ADCABC", cols: ["uf","clientes_topo","visitados_topo","clientes_cauda","visitados_cauda"], obrig: true, feeds: "Adesão ABC por UF." },
     { nome: "#VISITA", cols: ["representacao","visitas","clientes_visitados"], obrig: true, feeds: "Visitas por representação e KPI de visitas." },
     { nome: "#CONTATO_DIA", cols: ["data","visitas","ligacoes","total"], obrig: true, feeds: "Série diária mesclada." },
@@ -1468,18 +1469,17 @@ function agregar(blocos) {
   const n = (v) => toNum(v) || 0;
   const up = (v) => String(v == null ? "" : v).toUpperCase().trim();
   const TOPO = { X: 1, A: 1, B: 1 }; // CONFIRMAR: faixas que contam como TOPO
-
-  const zero = () => ({ clientes: 0, visitas: 0, ligacoes: 0, com_contato: 0, massa: 0 });
-  const soma = (a, r) => {
+  const zero = () => ({ clientes: 0, visitas: 0, ligacoes: 0, com_contato: 0, recorrentes: 0, massa: 0 });
+   const soma = (a, r) => {
     a.clientes += 1;
     a.visitas += n(r.qtd_visitas);
     a.ligacoes += n(r.qtd_ligacoes);
     if (up(r.tem_contato) === "SIM") a.com_contato += 1;
+    if ((n(r.qtd_visitas) || 0) >= 2) a.recorrentes += 1;
     a.massa += n(r.peso_oportunidade);
     return a;
   };
-
-  const porUf = {}, porTerr = {};
+  const porUf = {}, porTerr = {}, porUfRep = {};
   cli.forEach(r => {
     const uf = up(r.uf) || "SEM UF";
     const rep = up(r.representacao) || "SEM REPRESENTAÇÃO";
@@ -1487,8 +1487,9 @@ function agregar(blocos) {
     porUf[uf] = soma(porUf[uf] || zero(), r);
     const kt = ter + "|" + rep;
     porTerr[kt] = soma(porTerr[kt] || zero(), r);
+    const ku = uf + "|" + rep;
+    porUfRep[ku] = soma(porUfRep[ku] || zero(), r);
   });
-
   // índice de prioridade — régua de indice_estado!O
   const maxMassa = Math.max(...Object.values(porUf).map(v => v.massa), 1);
   const idx = {};
@@ -1540,6 +1541,37 @@ function agregar(blocos) {
         ligacoes: String(v.ligacoes), com_contato: String(v.com_contato),
         cobertura: String(v.clientes ? v.com_contato / v.clientes : 0),
         indice: "", temperatura: ""
+      };
+    })
+  };
+      })
+  };
+  const colsUR = ["uf","representacao","clientes","visitas","ligacoes","com_contato","cobertura","atividade","indice"];
+  blocos["#UF_REP"] = {
+    cols: colsUR, header: colsUR,
+    rows: Object.keys(porUfRep).sort().map(k => {
+      const partes = k.split("|");
+      const uf = partes.shift();
+      const rep = partes.join("|");
+      const v = porUfRep[k];
+      const presenca  = v.clientes ? v.com_contato / v.clientes : 0;
+      const densidade = v.clientes ? Math.min(1, (v.visitas + v.ligacoes) / (2 * v.clientes)) : 0;
+      const revisita  = v.clientes ? v.recorrentes / v.clientes : 0;
+      const indice = 100 * (0.40 * presenca + 0.35 * densidade + 0.25 * revisita);
+      const semOperacao = v.visitas === 0 && v.ligacoes === 0;
+      return {
+        uf: uf,
+        representacao: rep,
+        clientes: String(v.clientes),
+        visitas: String(v.visitas),
+        ligacoes: String(v.ligacoes),
+        com_contato: String(v.com_contato),
+        cobertura: String(presenca),
+        atividade: semOperacao ? "SEM OPERAÇÃO"
+          : indice >= 60 ? "ESCALDANTE"
+          : indice >= 35 ? "QUENTE"
+          : indice >= 15 ? "MORNO" : "FRIO",
+        indice: indice.toFixed(0)
       };
     })
   };
