@@ -2093,15 +2093,10 @@ function abrirDrawer(uf) {
           { key: "cobertura", label: "Cobertura", num: true, fmt: fmtPct },
                     { key: "atividade", label: "Atividade", render: (v, row) => {
               const COR = { "ESCALDANTE": "#B91C1C", "QUENTE": "#E8622A", "MORNO": "#F5B942", "FRIO": "#9CA3AF", "SEM OPERAÇÃO": "#D6D3CD" };
-              const ativo = v === "ESCALDANTE" || v === "QUENTE";
+                            if (!v) return h("span", { class: "helper" }, "—");
               return h("span", { style: "display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;" },
                 h("span", { style: "width:9px;height:9px;border-radius:3px;background:" + (COR[v] || "#D6D3CD") + ";" }),
                 v + (v === "SEM OPERAÇÃO" ? "" : " · " + row.indice));
-              if (!v) return h("span", { class: "helper" }, "—");
-              const kk = tempKey(v);
-              return h("span", { style: "display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;" },
-                h("span", { class: "temp-chip " + tempCls(kk) }), tempLabel(kk));
-            } }
         ], paresUF, { empty: "Nenhuma representação registrada nesta UF." }),
                 h("p", { class: "helper" }, "Atividade = 40% presença no CRM + 35% densidade de registro + 25% revisita. Faixas absolutas: FRIO abaixo de 15 · MORNO 15 a 35 · QUENTE 35 a 60 · ESCALDANTE acima de 60. SEM OPERAÇÃO indica carteira sem visita e sem ligação.")
       ));
@@ -2146,15 +2141,11 @@ function abrirDrawer(uf) {
     const maxFluxo = Math.max(v30 || 0, l30 || 0, 1);
 
     const diagRows = rows("#DIAGNOSTICO");
-    const novosRows = rows("#NOVOS_CLIENTES");
-    const novos = Object.fromEntries(novosRows.map(r => [r.representacao, r]));
     const necessidadeMes = diagRows.reduce((a, r) => a + (toNum(r.necessidade_mes) || 0), 0);
     const realizadoMes = diagRows.reduce((a, r) => a + (toNum(r.visitas_mes) || 0), 0);
     const aderencia = necessidadeMes ? realizadoMes / necessidadeMes : null;
     const lacunaMes = necessidadeMes ? necessidadeMes - realizadoMes : null;
-    const totalNovos = novosRows.reduce((a, r) => a + (toNum(r.novos) || 0), 0);
-    const totalNovosMes = novosRows.reduce((a, r) => a + (toNum(r.novos_mes) || 0), 0);
-
+    
     const SPAN = (n) => "grid-column:span " + n + ";min-width:0;";
     const cell = (n, node) => h("div", { style: SPAN(n) + "display:flex;flex-direction:column;" }, node);
 
@@ -2427,7 +2418,7 @@ function abrirDrawer(uf) {
     ]);
   }
 
-  function secao04() {
+    function secao04() {
     const piso = getMeta("bau_piso") ?? getMeta("piso"), teto = getMeta("bau_teto") ?? getMeta("teto");
     const veloGeral = rows("#VELOC_GERAL");
     const reguas = veloGeral.length ? veloGeral : [];
@@ -2439,7 +2430,7 @@ function abrirDrawer(uf) {
         h("div", { style: "text-align:right;" }, h("div", { class: "num", style: "font-weight:700;font-size:16px;" }, fmtDec(v, 2)), h("div", { class: "helper" }, pctPiso != null ? fmtPct(pctPiso / 100) + " do piso" : "% do piso —"))
       );
     };
-       const reguaPessoa = reguas.find(r => String(r.metrica).toUpperCase().includes("POR PESSOA ATIVA"));
+    const reguaPessoa = reguas.find(r => String(r.metrica).toUpperCase().includes("POR PESSOA ATIVA"));
     const veloCard = card("Velocímetro da unidade", "Visitas por pessoa ativa por dia · piso " + (piso ?? D) + " e teto " + (teto ?? D) + " da meta BAU", "DER",
       h("div", { class: "grid g2", style: "align-items:center;" },
         gauge(reguaPessoa ? toNum(reguaPessoa.resultado) : null, 6, piso, teto, "Velocímetro da unidade"),
@@ -2468,12 +2459,17 @@ function abrirDrawer(uf) {
       { key: "visitas_dia", label: "Visitas/dia por pessoa", num: true, fmt: (v) => fmtDec(v, 2) },
       { key: "pct_piso", label: "% do piso", num: true, raw: (r) => piso ? (toNum(r.visitas_dia) / piso) : null, fmt: (v) => fmtPct(v) }
     ], vrep, { empty: "Sem dados de velocímetro por representação." });
-    const diag = rows("#DIAGNOSTICO");
+    const novosRows = rows("#NOVOS_CLIENTES");
+    const novos = Object.fromEntries(novosRows.map(r => [r.representacao, r]));
+    const totalNovos = novosRows.reduce((a, r) => a + (toNum(r.novos) || 0), 0);
+    const totalNovosMes = novosRows.reduce((a, r) => a + (toNum(r.novos_mes) || 0), 0);
+    const diag = rows("#DIAGNOSTICO").map(r => ({ ...r, novos_mes: novos[r.representacao]?.novos_mes ?? null }));
     const diagTab = tabela("diag", [
       { key: "representacao", label: "Representação" },
       { key: "clientes", label: "Clientes", num: true, fmt: fmtInt },
       { key: "necessidade_mes", label: "Necessidade/mês", num: true, fmt: (v) => fmtDec(v, 1) },
       { key: "visitas_mes", label: "Visitas/mês", num: true, fmt: (v) => fmtDec(v, 1) },
+      { key: "novos_mes", label: "Novos/mês", num: true, fmt: (v) => fmtDec(v, 2) },
       { key: "ciclo_meses", label: "Ciclo (meses)", num: true, fmt: (v) => fmtDec(v, 1) },
       { key: "diagnostico", label: "Diagnóstico", render: (v) => {
         const k = tempKey(v);
@@ -2497,9 +2493,13 @@ function abrirDrawer(uf) {
         kpi("GAP_VISITAS_MES", fmtDec(gapAbcV, 2), "exigência da classificação ABC", "DER"),
         kpi("Gap BAU", fmtDec(gapBauV, 2), "meta de 4 visitas/dia", "DER")),
       frase);
+    const novosCard = card("Novos clientes abertos", "Clientes que entraram na carteira dentro do período · média mensal", "DER",
+      h("div", { class: "grid g2" },
+        kpi("Novos no período", fmtInt(totalNovos), "clientes abertos", "DER"),
+        kpi("Novos por mês", fmtDec(totalNovosMes, 2), "média do período", "DER")));
     const pessoas = rows("#EQUIPE");
     const vinculos = ["TODOS", "BAS", "REPRESENTACAO", "SEM VÍNCULO"];
-        const filtradas = filtroVinculo === "TODOS" ? pessoas
+    const filtradas = filtroVinculo === "TODOS" ? pessoas
       : filtroVinculo === "SEM VÍNCULO" ? pessoas.filter(p => !String(p.tipo_vinculo || "").trim())
       : pessoas.filter(p => String(p.tipo_vinculo).toUpperCase().trim() === filtroVinculo);
     const prodTab = tabela("equipe", [
@@ -2525,11 +2525,11 @@ function abrirDrawer(uf) {
         card("Diagnóstico por representação", "Necessidade de visitas versus visitas realizadas", "DER", diagTab),
         gaps
       ),
+      novosCard,
       card("Produtividade individual", "Filtre por vínculo e ordene pelos cabeçalhos", "DER",
         h("div", { style: "display:flex;flex-direction:column;gap:10px;" }, filtros, prodTab))
     );
   }
-
   function secao05() {
     const notas = rows("#NOTAS");
     const visitasTot = getRes("visitas");
