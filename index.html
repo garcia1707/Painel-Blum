@@ -1113,6 +1113,7 @@ body{min-height:100vh;display:flex;}
    /* ---------- Grade de 12 colunas (densidade) ---------- */
 .g12x{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr));align-items:start;}
 .g12x.eq{align-items:stretch;}
+.g12x.eq .card{flex:1 1 auto;}
 .s2{grid-column:span 2;}
 .s3{grid-column:span 3;}
 .s4{grid-column:span 4;}
@@ -2240,12 +2241,9 @@ function abrirDrawer(uf) {
 
     const donRec = donut(rows("#RECENCIA").map(r => ({ label: r.faixa, valor: r.clientes })), { legendaCentro: "clientes", aria: "Composição da recência da carteira" });
     const donLig = donut(rows("#LIGTIPO").map(r => ({ label: r.categoria, valor: r.ligacoes })), { legendaCentro: "ligações", aria: "Ligações por categoria" });
-    const recCard = card("Recência", "Dias desde o último contato", "DER",
-      h("div", { style: "max-width:150px;margin:0 auto;" }, donRec));
-    const ligCard = card("Ligações por categoria", "Distribuição das ligações do período", "DER",
-      h("div", { style: "max-width:150px;margin:0 auto;" }, donLig));
-
-    const grid = h("div", { class: "g12x", style: "align-items:start;" },
+    const recCard = card("Recência", "Dias desde o último contato", "DER", donRec);
+    const ligCard = card("Ligações por categoria", "Distribuição das ligações do período", "DER", donLig);
+      const grid = h("div", { class: "g12x eq" },
       cell(7, mapCard),
       cell(5, colunaDireita),
       carteiraStrip,
