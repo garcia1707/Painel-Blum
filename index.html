@@ -2146,10 +2146,14 @@ function abrirDrawer(uf) {
     const maxFluxo = Math.max(v30 || 0, l30 || 0, 1);
 
     const diagRows = rows("#DIAGNOSTICO");
+    const novosRows = rows("#NOVOS_CLIENTES");
+    const novos = Object.fromEntries(novosRows.map(r => [r.representacao, r]));
     const necessidadeMes = diagRows.reduce((a, r) => a + (toNum(r.necessidade_mes) || 0), 0);
     const realizadoMes = diagRows.reduce((a, r) => a + (toNum(r.visitas_mes) || 0), 0);
     const aderencia = necessidadeMes ? realizadoMes / necessidadeMes : null;
     const lacunaMes = necessidadeMes ? necessidadeMes - realizadoMes : null;
+    const totalNovos = novosRows.reduce((a, r) => a + (toNum(r.novos) || 0), 0);
+    const totalNovosMes = novosRows.reduce((a, r) => a + (toNum(r.novos_mes) || 0), 0);
 
     const SPAN = (n) => "grid-column:span " + n + ";min-width:0;";
     const cell = (n, node) => h("div", { style: SPAN(n) + "display:flex;flex-direction:column;" }, node);
